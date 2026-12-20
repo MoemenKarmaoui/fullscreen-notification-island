@@ -34,7 +34,7 @@ PluginComponent {
     readonly property bool showCount: Logic.boolSetting(pluginData, "showCount", true)
     readonly property bool followIslandGeometry: Logic.boolSetting(pluginData, "followIslandGeometry", true)
     readonly property int animationDuration: animationsEnabled ? Math.max(150, Theme.shortDuration) : 0
-    readonly property int maxVisible: Logic.numberSetting(pluginData, "maxVisible", 4, 1, 6)
+    readonly property int maxVisible: Logic.numberSetting(pluginData, "maxVisible", 4, 1, 4)
     readonly property int cardWidth: Logic.numberSetting(pluginData, "cardWidth", 420, 260, 640)
     readonly property int islandWidth: Logic.numberSetting(pluginData, "islandWidth", 420, 220, 640)
     readonly property int expandedWidth: Logic.numberSetting(pluginData, "expandedWidth", 460, 320, 640)

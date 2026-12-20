@@ -49,23 +49,23 @@ Item {
     readonly property string primaryCompactText: summaryText.length > 0 ? summaryText : appName
 
     readonly property real resolvedCompactHeight: Math.max(36, compactHeight)
-    readonly property int compactIconSize: Math.max(22, Math.min(26, Math.round(resolvedCompactHeight - 12)))
+    readonly property int compactIconSize: Math.min(Theme.iconSize, Math.max(Theme.iconSizeSmall, Math.round(resolvedCompactHeight - Theme.spacingM)))
     readonly property real minCompactWidth: Math.min(maxCompactWidth, 176)
     readonly property real measuredCompactWidth: {
-        const prefixW = showAppPrefix ? (Math.min(160, compactAppMeasure.implicitWidth) + compactDotMeasure.implicitWidth + 12) : 0;
-        const badgeW = (showCount && totalCount > 1) ? (countBadge.implicitWidth + 10) : 0;
-        const critW = isCritical ? 12 : 0;
-        const raw = 12 + compactIconSize + 10 + prefixW + compactSummaryMeasure.implicitWidth + badgeW + critW + 20;
+        const prefixW = showAppPrefix ? (Math.min(160, compactAppMeasure.implicitWidth) + compactDotMeasure.implicitWidth + Theme.spacingM) : 0;
+        const badgeW = (showCount && totalCount > 1) ? (countBadge.implicitWidth + Theme.spacingS) : 0;
+        const critW = isCritical ? Theme.spacingM : 0;
+        const raw = Theme.spacingM + compactIconSize + Theme.spacingS + prefixW + compactSummaryMeasure.implicitWidth + badgeW + critW + Theme.spacingL;
         return Math.round(Math.max(minCompactWidth, Math.min(maxCompactWidth, raw)));
     }
 
-    readonly property real resolvedExpandedWidth: Math.round(Math.min(expandedWidth, Math.max(300, root.width - 16)))
+    readonly property real resolvedExpandedWidth: Math.round(Math.min(expandedWidth, Math.max(300, root.width - Theme.spacingL)))
     readonly property real resolvedExpandedHeight: {
-        const headerH = 44;
+        const headerH = Theme.buttonHeightS;
         const summaryH = expandedSummaryMeasure.implicitHeight;
-        const bodyH = (!privacyMode && bodyText.length > 0) ? (expandedBodyMeasure.implicitHeight + 6) : 0;
-        const actionsH = 34;
-        const verticalChrome = 20 * 2 + 14 + 16;
+        const bodyH = (!privacyMode && bodyText.length > 0) ? (expandedBodyMeasure.implicitHeight + Theme.spacingXS) : 0;
+        const actionsH = Theme.buttonHeightXS;
+        const verticalChrome = Theme.spacingL * 2 + Theme.spacingM * 2;
         const raw = verticalChrome + headerH + summaryH + bodyH + actionsH;
         return Math.round(Math.max(186, Math.min(276, raw)));
     }
@@ -77,7 +77,7 @@ Item {
             return Theme.withAlpha(Theme.error, 0.85);
         if (isImportant)
             return Theme.withAlpha(Theme.warning, 0.75);
-        return Qt.rgba(1, 1, 1, expanded ? 0.12 : 0.09);
+        return Theme.withAlpha(Theme.outline, expanded ? 0.35 : 0.25);
     }
 
     implicitWidth: Math.max(resolvedExpandedWidth, maxCompactWidth)
@@ -98,7 +98,6 @@ Item {
             expanded = false;
     }
 
-    // Hidden measurements keep compact & expanded target sizes accurate without layout feedback loops.
     StyledText {
         id: compactAppMeasure
         visible: false
@@ -119,13 +118,13 @@ Item {
         visible: false
         text: root.primaryCompactText
         textFormat: Text.PlainText
-        font.pixelSize: Theme.fontSizeSmall + 1
+        font.pixelSize: Theme.fontSizeMedium
         font.weight: Font.DemiBold
     }
     StyledText {
         id: expandedSummaryMeasure
         visible: false
-        width: Math.max(120, root.resolvedExpandedWidth - 40)
+        width: Math.max(120, root.resolvedExpandedWidth - Theme.spacingL * 2)
         text: root.summaryText
         textFormat: Text.PlainText
         font.pixelSize: Theme.fontSizeLarge
@@ -136,10 +135,10 @@ Item {
     StyledText {
         id: expandedBodyMeasure
         visible: false
-        width: Math.max(120, root.resolvedExpandedWidth - 40)
+        width: Math.max(120, root.resolvedExpandedWidth - Theme.spacingL * 2)
         text: root.bodyText
         textFormat: Text.PlainText
-        font.pixelSize: Theme.fontSizeSmall + 1
+        font.pixelSize: Theme.fontSizeSmall
         lineHeight: 1.25
         wrapMode: Text.WrapAtWordBoundaryOrAnywhere
         maximumLineCount: 3
@@ -170,9 +169,9 @@ Item {
         y: root.presented && !root.exiting ? 0 : (root.animationsEnabled ? -12 : 0)
         width: root.expanded ? root.resolvedExpandedWidth : root.measuredCompactWidth
         height: root.expanded ? root.resolvedExpandedHeight : root.resolvedCompactHeight
-        radius: root.expanded ? 24 : height / 2
+        radius: root.expanded ? Theme.windowRadius : height / 2
         color: Theme.hostSurface
-        border.width: root.isCritical ? 1.5 : 1
+        border.width: root.isCritical ? Theme.outlineWidthFocused : Theme.outlineWidth
         border.color: root.outerBorderColor
         clip: true
 
@@ -209,14 +208,13 @@ Item {
             ColorAnimation { duration: 180 }
         }
 
-        // Subtle inner specular highlight at top edge for Dynamic Island glass depth.
         Rectangle {
             anchors.fill: parent
-            anchors.margins: 1
-            radius: Math.max(0, parent.radius - 1)
+            anchors.margins: Theme.outlineWidth
+            radius: Math.max(0, parent.radius - Theme.outlineWidth)
             color: "transparent"
-            border.width: 1
-            border.color: Qt.rgba(1, 1, 1, root.expanded ? 0.05 : 0.04)
+            border.width: Theme.outlineWidth
+            border.color: Theme.withAlpha(Theme.surfaceText, root.expanded ? 0.08 : 0.06)
             z: 5
         }
 
@@ -255,7 +253,6 @@ Item {
             }
         }
 
-        // Compact Dynamic Island pill face
         Item {
             id: compactFace
             anchors.fill: parent
@@ -290,10 +287,10 @@ Item {
                     verticalCenter: parent.verticalCenter
                     left: parent.left
                     right: parent.right
-                    leftMargin: 10
-                    rightMargin: 14
+                    leftMargin: Theme.spacingS
+                    rightMargin: Theme.spacingM
                 }
-                spacing: 9
+                spacing: Theme.spacingS
 
                 NotificationIcon {
                     id: compactIcon
@@ -315,7 +312,7 @@ Item {
                         id: compactTextRow
                         anchors.verticalCenter: parent.verticalCenter
                         width: parent.width
-                        spacing: 5
+                        spacing: Theme.spacingXS
 
                         StyledText {
                             id: compactAppLabel
@@ -337,7 +334,7 @@ Item {
                             anchors.verticalCenter: parent.verticalCenter
                             text: "·"
                             textFormat: Text.PlainText
-                            color: Qt.rgba(Theme.surfaceTextSecondary.r, Theme.surfaceTextSecondary.g, Theme.surfaceTextSecondary.b, 0.55)
+                            color: Theme.withAlpha(Theme.surfaceTextSecondary, 0.55)
                             font.pixelSize: Theme.fontSizeSmall
                         }
 
@@ -350,7 +347,7 @@ Item {
                             text: root.primaryCompactText
                             textFormat: Text.PlainText
                             color: Theme.surfaceText
-                            font.pixelSize: Theme.fontSizeSmall + 1
+                            font.pixelSize: Theme.fontSizeMedium
                             font.weight: Font.DemiBold
                             wrapMode: Text.NoWrap
                             elide: Text.ElideRight
@@ -362,9 +359,9 @@ Item {
                     id: critDot
                     visible: root.isCritical
                     anchors.verticalCenter: parent.verticalCenter
-                    width: 6
-                    height: 6
-                    radius: 3
+                    width: Theme.spacingS
+                    height: Theme.spacingS
+                    radius: width / 2
                     color: Theme.error
                 }
 
@@ -372,11 +369,11 @@ Item {
                     id: countBadge
                     visible: root.showCount && root.totalCount > 1
                     anchors.verticalCenter: parent.verticalCenter
-                    implicitWidth: Math.max(22, countBadgeLabel.implicitWidth + 10)
+                    implicitWidth: Math.max(height, countBadgeLabel.implicitWidth + Theme.spacingS)
                     width: implicitWidth
-                    height: 19
-                    radius: 9.5
-                    color: Qt.rgba(Theme.primary.r, Theme.primary.g, Theme.primary.b, 0.22)
+                    height: Theme.iconSizeMedium
+                    radius: height / 2
+                    color: Theme.withAlpha(Theme.primary, 0.2)
 
                     StyledText {
                         id: countBadgeLabel
@@ -384,14 +381,13 @@ Item {
                         text: "+" + (root.totalCount - 1)
                         textFormat: Text.PlainText
                         color: Theme.primary
-                        font.pixelSize: Math.max(10, Theme.fontSizeSmall - 2)
+                        font.pixelSize: Theme.fontSizeXSmall
                         font.weight: Font.DemiBold
                     }
                 }
             }
         }
 
-        // Expanded DMS × Dynamic Island notification card
         Item {
             id: expandedFace
             anchors.fill: parent
@@ -411,7 +407,7 @@ Item {
             Item {
                 anchors {
                     fill: parent
-                    margins: 20
+                    margins: Theme.spacingL
                 }
 
                 Row {
@@ -421,22 +417,22 @@ Item {
                         right: parent.right
                         top: parent.top
                     }
-                    height: 44
-                    spacing: 12
+                    height: Theme.buttonHeightS
+                    spacing: Theme.spacingM
 
                     NotificationIcon {
                         anchors.verticalCenter: parent.verticalCenter
                         notificationData: root.notificationData
-                        iconSize: 42
+                        iconSize: Theme.buttonHeightS
                         showAppBadge: true
                     }
 
                     Column {
                         anchors.verticalCenter: parent.verticalCenter
-                        width: Math.max(0, expandedHeader.width - 42 - closeBtn.width
+                        width: Math.max(0, expandedHeader.width - Theme.buttonHeightS - closeBtn.width
                             - (switcherPill.visible ? switcherPill.width + expandedHeader.spacing : 0)
                             - expandedHeader.spacing * 2)
-                        spacing: 2
+                        spacing: Theme.spacingXXS
 
                         StyledText {
                             width: parent.width
@@ -462,23 +458,23 @@ Item {
                         id: switcherPill
                         visible: root.totalCount > 1
                         anchors.verticalCenter: parent.verticalCenter
-                        height: 30
-                        width: switcherInner.implicitWidth + 6
-                        radius: 15
-                        color: Qt.rgba(1, 1, 1, 0.06)
-                        border.width: 1
-                        border.color: Qt.rgba(1, 1, 1, 0.08)
+                        height: Theme.buttonHeightXXS
+                        width: switcherInner.implicitWidth + Theme.spacingXS
+                        radius: height / 2
+                        color: Theme.surfaceVariantAlpha
+                        border.width: Theme.outlineWidth
+                        border.color: Theme.outlineLight
 
                         Row {
                             id: switcherInner
                             anchors.centerIn: parent
-                            spacing: 2
+                            spacing: Theme.spacingXXS
 
                             DActionButton {
                                 anchors.verticalCenter: parent.verticalCenter
                                 iconName: "chevron_left"
-                                iconSize: 16
-                                buttonSize: 26
+                                iconSize: Theme.iconSizeSmall
+                                buttonSize: Theme.buttonHeightXXS
                                 tooltipText: "Previous notification"
                                 onClicked: root.prevRequested()
                             }
@@ -488,15 +484,15 @@ Item {
                                 text: (root.currentIndex + 1) + "/" + root.totalCount
                                 textFormat: Text.PlainText
                                 color: Theme.surfaceTextSecondary
-                                font.pixelSize: Theme.fontSizeSmall - 1
+                                font.pixelSize: Theme.fontSizeSmall
                                 font.weight: Font.DemiBold
                             }
 
                             DActionButton {
                                 anchors.verticalCenter: parent.verticalCenter
                                 iconName: "chevron_right"
-                                iconSize: 16
-                                buttonSize: 26
+                                iconSize: Theme.iconSizeSmall
+                                buttonSize: Theme.buttonHeightXXS
                                 tooltipText: "Next notification"
                                 onClicked: root.nextRequested()
                             }
@@ -507,9 +503,9 @@ Item {
                         id: closeBtn
                         anchors.verticalCenter: parent.verticalCenter
                         iconName: "close"
-                        iconSize: 18
-                        buttonSize: 34
-                        backgroundColor: Qt.rgba(1, 1, 1, 0.06)
+                        iconSize: Theme.iconSizeMedium
+                        buttonSize: Theme.buttonHeightXS
+                        backgroundColor: Theme.surfaceVariantAlpha
                         tooltipText: "Dismiss"
                         onClicked: root.dismissed()
                     }
@@ -520,11 +516,11 @@ Item {
                         left: parent.left
                         right: parent.right
                         top: expandedHeader.bottom
-                        topMargin: 14
+                        topMargin: Theme.spacingM
                         bottom: expandedActions.top
-                        bottomMargin: 14
+                        bottomMargin: Theme.spacingM
                     }
-                    spacing: 5
+                    spacing: Theme.spacingXS
 
                     StyledText {
                         width: parent.width
@@ -543,7 +539,7 @@ Item {
                         text: root.bodyText
                         textFormat: Text.PlainText
                         color: Theme.surfaceTextMedium
-                        font.pixelSize: Theme.fontSizeSmall + 1
+                        font.pixelSize: Theme.fontSizeSmall
                         lineHeight: 1.25
                         wrapMode: Text.WrapAtWordBoundaryOrAnywhere
                         maximumLineCount: 3
@@ -559,7 +555,7 @@ Item {
                         right: parent.right
                         bottom: parent.bottom
                     }
-                    height: 34
+                    height: Theme.buttonHeightXS
 
                     DButton {
                         visible: root.totalCount > 1
@@ -585,11 +581,11 @@ Item {
                             buttonHeight: parent.height
                             radius: Theme.fullRadius(width, height)
                             text: "Dismiss"
-                            backgroundColor: Qt.rgba(1, 1, 1, 0.06)
+                            backgroundColor: Theme.surfaceVariantAlpha
                             textColor: Theme.surfaceText
                             horizontalPadding: Theme.spacingL
-                            border.width: 1
-                            border.color: Qt.rgba(1, 1, 1, 0.12)
+                            border.width: Theme.outlineWidth
+                            border.color: Theme.outlineButton
                             onClicked: root.dismissed()
                         }
 

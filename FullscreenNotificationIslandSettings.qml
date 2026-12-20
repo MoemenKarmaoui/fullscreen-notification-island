@@ -99,7 +99,7 @@ PluginSettings {
         settingKey: "expandedWidth"
         label: "Expanded card width"
         description: "Width of the expanded Dynamic Island notification card"
-        defaultValue: 480
+        defaultValue: 460
         minimum: 320
         maximum: 640
         unit: "px"
