@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell.Services.Notifications
 import qs.Common
+import qs.DCommon.Widgets
 import qs.Widgets
 
 Item {
@@ -16,20 +17,17 @@ Item {
     StyledRect {
         anchors.fill: parent
         radius: Theme.cornerRadius
-        color: Theme.surfaceContainerHigh
+        color: Theme.surface
         border.width: 1
         border.color: root.notificationData && root.notificationData.urgency === NotificationUrgency.Critical
-            ? Theme.error : Theme.outlineVariant
-        DankCircularImage {
+            ? Theme.error : Qt.rgba(Theme.primary.r, Theme.primary.g, Theme.primary.b, 0.3)
+        NotificationIcon {
             id: icon
             x: Theme.spacingM
             y: Theme.spacingM
-            width: Theme.iconSizeLarge
-            height: width
-            imageSource: root.notificationData ? root.notificationData.displayImage : ""
-            fallbackIcon: root.notificationData ? root.notificationData.fallbackIconName : "material:notifications"
-            fallbackText: root.appName.charAt(0).toUpperCase()
-            cacheImages: false
+            iconSize: Theme.iconSizeLarge
+            notificationData: root.notificationData
+            showAppBadge: true
         }
         Column {
             id: textColumn
@@ -42,7 +40,7 @@ Item {
                 width: parent.width
                 text: root.appName
                 textFormat: Text.PlainText
-                color: Theme.surfaceVariantText
+                color: Qt.rgba(Theme.surfaceVariantText.r, Theme.surfaceVariantText.g, Theme.surfaceVariantText.b, 0.7)
                 font.pixelSize: Theme.fontSizeSmall
                 elide: Text.ElideRight
             }
@@ -63,7 +61,7 @@ Item {
                 text: root.notificationData ? root.notificationData.body : ""
                 visible: !root.privacyMode && text.length > 0
                 textFormat: Text.PlainText
-                color: Theme.surfaceVariantText
+                color: Qt.rgba(Theme.surfaceVariantText.r, Theme.surfaceVariantText.g, Theme.surfaceVariantText.b, 0.7)
                 font.pixelSize: Theme.fontSizeSmall
                 wrapMode: Text.Wrap
                 maximumLineCount: 4
@@ -81,14 +79,14 @@ Item {
                     root.activated();
             }
         }
-        DankActionButton {
+        DActionButton {
             id: closeButton
             objectName: "dismissButton"
             anchors.top: parent.top
             anchors.right: parent.right
             anchors.margins: Theme.spacingXS
             iconName: "close"
-            iconColor: Theme.surfaceVariantText
+            iconColor: Qt.rgba(Theme.surfaceVariantText.r, Theme.surfaceVariantText.g, Theme.surfaceVariantText.b, 0.7)
             tooltipText: "Dismiss"
             onClicked: root.dismissed()
         }

@@ -15,7 +15,7 @@ PluginSettings {
     }
     StyledText {
         width: parent.width
-        text: "A temporary notification above fullscreen apps. Left-click opens the app's default action, or hides the popup if none is provided. Right-click dismisses it."
+        text: "Shows a Dynamic Island notification overlay above fullscreen apps. Hover to expand and pause auto-dismiss; scroll or use arrows when multiple notifications arrive."
         color: Theme.surfaceVariantText
         font.pixelSize: Theme.fontSizeSmall
         wrapMode: Text.WordWrap
@@ -24,49 +24,91 @@ PluginSettings {
         id: style
         settingKey: "displayMode"
         label: "Notification style"
-        description: "Cards show message details; the island shows the latest app and title"
-        defaultValue: "card"
+        description: "Dynamic Island shows a centered pill that expands on hover; cards stack in the corner"
+        defaultValue: "island"
         options: [
-            { label: "Detailed card", value: "card" },
-            { label: "Compact island", value: "island" }
+            { label: "Dynamic Island", value: "island" },
+            { label: "Detailed cards", value: "card" }
         ]
     }
     ToggleSetting {
         settingKey: "overlayEnabled"
         label: "Enable overlay"
-        description: "Display the selected notification style"
+        description: "Display fullscreen notifications on the overlay layer"
         defaultValue: true
     }
     ToggleSetting {
         settingKey: "onlyWhenFullscreen"
         label: "Only during fullscreen"
-        description: "Hide this overlay over normal windows"
+        description: "Stay hidden on the normal desktop so DankIsland handles normal notifications"
         defaultValue: true
     }
     ToggleSetting {
         settingKey: "focusedScreenOnly"
         label: "Focused screen only"
-        description: "Show notifications on the output with keyboard focus"
+        description: "Show notifications on the active display"
         defaultValue: true
+    }
+    ToggleSetting {
+        visible: style.value === "island"
+        settingKey: "hoverExpand"
+        label: "Expand on hover"
+        description: "Hovering the compact pill pauses its timeout and expands the full notification card"
+        defaultValue: true
+    }
+    ToggleSetting {
+        visible: style.value === "island"
+        settingKey: "expandByDefault"
+        label: "Expand by default"
+        description: "Open fullscreen notifications already expanded instead of starting as a compact pill"
+        defaultValue: false
     }
     ToggleSetting {
         settingKey: "animationsEnabled"
         label: "Animate notifications"
-        description: "Fade and gently scale in and out; smoothly resize the island"
+        description: "Fade, slide, and smoothly morph between compact pill and expanded card"
         defaultValue: true
     }
     ToggleSetting {
         visible: style.value === "island"
         settingKey: "showCount"
-        label: "Show other notification count"
-        description: "Show +N for other currently active popups, excluding notification history"
+        label: "Show queued notification badge"
+        description: "Show +N on the compact pill when multiple notifications are active"
         defaultValue: true
+    }
+    ToggleSetting {
+        visible: style.value === "island"
+        id: followGeo
+        settingKey: "followIslandGeometry"
+        label: "Match DankIsland size & top gap"
+        description: "Automatically match your active DankIsland pill thickness and top margin"
+        defaultValue: true
+    }
+    SliderSetting {
+        visible: style.value === "island"
+        settingKey: "islandWidth"
+        label: "Maximum compact pill width"
+        description: "Compact pill grows to fit text up to this width"
+        defaultValue: 420
+        minimum: 220
+        maximum: 640
+        unit: "px"
+    }
+    SliderSetting {
+        visible: style.value === "island"
+        settingKey: "expandedWidth"
+        label: "Expanded card width"
+        description: "Width of the expanded Dynamic Island notification card"
+        defaultValue: 480
+        minimum: 320
+        maximum: 640
+        unit: "px"
     }
     SliderSetting {
         visible: style.value !== "island"
         settingKey: "maxVisible"
         label: "Maximum visible cards"
-        description: "Limit the stack; DMS controls which notifications are active and when they expire"
+        description: "Limit stacked cards in card mode"
         defaultValue: 4
         minimum: 1
         maximum: 4
@@ -75,27 +117,18 @@ PluginSettings {
         visible: style.value !== "island"
         settingKey: "cardWidth"
         label: "Card width"
-        description: "Cards also shrink to fit narrow displays"
+        description: "Width of stacked cards"
         defaultValue: 420
         minimum: 260
         maximum: 640
         unit: "px"
     }
     SliderSetting {
-        visible: style.value === "island"
-        settingKey: "islandWidth"
-        label: "Maximum island width"
-        description: "The centered pill fits its text up to this width"
-        defaultValue: root.loadValue("cardWidth", 420)
-        minimum: 200
-        maximum: 640
-        unit: "px"
-    }
-    SliderSetting {
+        visible: style.value !== "island" || !followGeo.value
         settingKey: "topMargin"
         label: "Top margin"
         description: "Distance from the top edge of the screen"
-        defaultValue: 18
+        defaultValue: 8
         minimum: 0
         maximum: 96
         unit: "px"

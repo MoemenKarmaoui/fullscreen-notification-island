@@ -1,20 +1,19 @@
 {
     "id": "fullscreenNotificationIsland",
     "name": "Fullscreen Notification Island",
-    "description": "Shows a selectable detailed card or compact DankIsland-style notification pill above fullscreen applications",
-    "version": "0.2.0",
+    "description": "Dynamic Island-style notification overlay above fullscreen apps with hover-to-expand, app icon resolution, and multi-notification switching",
+    "version": "0.3.0",
     "license": "MIT",
-    "author": "MoemenKarmaoui",
+    "author": "MoemenBenMohamed",
     "icon": "notifications",
     "type": "daemon",
     "capabilities": [
-        "notification-overlay",
-        "fullscreen-popup",
-        "multi-monitor"
+        "daemon",
+        "notifications"
     ],
     "component": "./FullscreenNotificationIsland.qml",
     "settings": "./FullscreenNotificationIslandSettings.qml",
-    "requires_dms": ">=1.6.0",
+    "requires_dms": ">=2.2.0",
     "permissions": [
         "settings_read",
         "settings_write"

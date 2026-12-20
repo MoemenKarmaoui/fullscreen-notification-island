@@ -1,160 +1,113 @@
 # Fullscreen Notification Island
 
-[![Vibe Coded](https://img.shields.io/badge/Vibe%20Coded%20with-ChatGPT%20Astra%20%26%20Antigravity-7928CA?style=for-the-badge&logo=openai&logoColor=white)](https://github.com/MoemenKarmaoui/fullscreen-notification-island)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](LICENSE)
-[![DMS Version](https://img.shields.io/badge/DMS-%3E%3D1.6.0-teal?style=for-the-badge)](https://github.com/AvengeMedia/dms)
+[![DMS Version](https://img.shields.io/badge/DMS-%3E%3D2.2.0-teal?style=for-the-badge)](https://github.com/duxlabs-dev/dux-plugin-registry)
 [![Wayland Layer-Shell](https://img.shields.io/badge/Wayland-Overlay%20Layer-0284c7?style=for-the-badge)](https://wayland.freedesktop.org/)
 
-![Fullscreen Notification Island Preview Banner](assets/preview-banner.svg)
+![Fullscreen Notification Island Preview](assets/screenshot.png)
 
-> ✨ **Notice:** This whole plugin was proudly **vibe coded** from start to finish with **ChatGPT Astra** and **Antigravity**!
-
----
-
-## 📖 Overview
-
-**Fullscreen Notification Island** is a daemon plugin for [DankMaterialShell (DMS)](https://github.com/AvengeMedia/dms) that displays non-intrusive notifications directly above fullscreen games, videos, and applications without disrupting your workflow or desktop environment.
-
-### 🌟 Why this plugin?
-In standard DMS configurations, notifications and docks reside on the `top` layer-shell layer so they stay tucked away behind fullscreen windows. When you want to see incoming alerts while gaming or watching videos in fullscreen:
-- **Zero Desktop Clutter:** Unlike global overlay switches, this plugin does *not* force your entire bar, dock, or notification center on top of fullscreen apps.
-- **Smart Temporary Surface:** It summons a tiny, click-through `WlrLayer.Overlay` surface on the focused monitor **only while an active notification exists** and immediately hides it once dismissed or timed out.
-- **DMS Native Harmony:** Completely adheres to DMS's built-in popup timeouts, notification grouping, urgency policies, Do-Not-Disturb (DND), and queue manager.
-- **Reactive & Lightweight:** 100% event-driven via Quickshell/Wayland signals. No background polling loops, no wasted CPU cycles.
+**Fullscreen Notification Island** is a daemon plugin for **Dux Modular Shell (DMS)** that renders an iPhone Dynamic Island-style notification pill directly above fullscreen games, videos, and apps—without putting your entire bar or satellites on the `overlay` layer.
 
 ---
 
-## 🎨 Notification Styles & Modes
+## Features (`v0.3.0`)
 
-You can switch between two distinct presentation styles anytime from **DMS Settings → Plugins**:
-
-### 1. 🏝️ Compact DankIsland Mode (`displayMode: "island"`)
-A centered, pill-shaped notification overlay inspired by Dynamic Island / DankIsland. Shows the originating application, title preview, and an optional `+N` badge counter for concurrent alerts.
-
-![Compact DankIsland Mode](assets/island-mode.svg)
-
-* **Best for:** Gaming and movie watching where you want minimal distraction.
-* **Features:** Smooth width expansion, centered top alignment, and active notification count badge.
-
----
-
-### 2. 🗂️ Detailed Card Stack Mode (`displayMode: "card"`)
-A rich, stacked notification card interface powered by `DankListView` and styled with Material 3 tokens.
-
-![Detailed Card Stack Mode](assets/card-mode.svg)
-
-* **Best for:** Workstations and communication where reading message bodies and seeing app icons matters.
-* **Features:** Supports multi-card stacks (up to 4 cards), full message body text, interactive action chips, and a native `DankActionButton` dismiss button.
-* **Privacy Mode Support:** Automatically hides sensitive body text if `SettingsData.notificationPopupPrivacyMode` is enabled in DMS.
+- **Fullscreen-Only Overlay:** Completely inactive on the normal desktop so your regular DankIsland/DMS notifications behave untouched. When a fullscreen window is focused, a lightweight `WlrLayer.Overlay` surface appears **only while an active notification exists** and unmaps automatically once dismissed or expired.
+- **Hover-to-Expand & Timer Pause:** Starts as a sleek centered pill (matching your active DankIsland thickness, top gap, and hover delays). Hovering or left-clicking pauses auto-dismiss and smoothly morphs into an expanded notification card with icon, app name, timestamp, summary, body, close (`×`), `Dismiss`, and primary action button. Moving away collapses it back and resumes the timer.
+- **Smart App Icon Resolution:** Uses DMS's native `NotificationService.notificationAppIcon`, `AppIconRenderer`, and `IconThemeService` pipeline with a cached `DesktopEntries` fallback by `desktopEntry` and `appName` (so apps that send missing/generic icons like `dialog-ok` still show their real app icon). Displays an iOS-style corner app badge when showing a contact avatar or preview thumbnail.
+- **Multi-Notification Handling:**
+  - Compact pill displays a `+N` badge for concurrent active notifications.
+  - Scroll the mouse wheel (compact or expanded) or use the `< 1/N >` buttons in the expanded card to browse active alerts.
+  - Includes a **Clear all (N)** button during bursts.
+  - Keeps your currently viewed notification steady if new ones arrive while you are hovering/reading; jumps to newest when idle.
+- **Optional Card Stack Mode:** Switch between **Dynamic Island** (`island`, default) and **Detailed cards** (`card`) in plugin settings.
+- **Privacy & Click-Through:** Respects `SettingsData.notificationPopupPrivacyMode`, and tight Wayland input masking lets clicks anywhere outside the pill/card pass straight through to the fullscreen app.
 
 ---
 
-## 🖱️ User Controls & Gestures
-
-Both styles support intuitive mouse interactions:
+## Controls & Gestures
 
 | Action | Gesture | Behavior |
 | :--- | :--- | :--- |
-| **Open App / Action** | **Left-Click** on card/pill | Invokes the notification's standard `default` action (e.g. open message in Discord, launch game in Steam). If no default action exists, safely hides the temporary popup. |
-| **Dismiss Popup** | **Right-Click** anywhere on popup | Dismisses the notification immediately. |
-| **Close Button** | Click **✖** (`DankActionButton`) | Dismisses the card (*Card Mode only*). |
-| **Resident Alerts** | Automatic | Resident notifications (like music players) remain available in your DMS Notification Center after the temporary overlay is dismissed. |
+| **Expand pill** | **Hover** or **Left-Click** (island mode) | Pauses timeout and morphs into the expanded notification card. |
+| **Open app / action** | Click action button (or Left-Click in card mode) | Invokes the notification's `default`/primary action, or hides the popup if none is provided. |
+| **Switch notifications** | **Scroll wheel** or `<` / `>` buttons | Cycles through active notifications when multiple arrive at once. |
+| **Dismiss one** | **Right-Click** pill/card or click `×` / `Dismiss` | Dismisses the current notification immediately. |
+| **Dismiss burst** | Click **Clear all (N)** | Dismisses all currently active popups. |
 
 ---
 
-## 🚀 Installation Guide
+## Installation
 
-### Option A: Direct Git Clone (Recommended)
-Clone the repository directly into your local DMS plugins directory:
+### From the DMS Plugin Browser
+Once listed in [`duxlabs-dev/dux-plugin-registry`](https://github.com/duxlabs-dev/dux-plugin-registry), install **Fullscreen Notification Island** directly from **DMS Settings → Plugins → Browse plugins**.
 
+### Manual Git Clone
 ```bash
-# 1. Create plugins directory if it doesn't exist
-mkdir -p ~/.config/DankMaterialShell/plugins
-
-# 2. Clone the repository as 'FullscreenNotificationIsland'
-git clone https://github.com/MoemenKarmaoui/fullscreen-notification-island.git ~/.config/DankMaterialShell/plugins/FullscreenNotificationIsland
-
-# 3. Tell DMS to scan for new plugins
+mkdir -p ~/.config/dms/plugins
+git clone https://github.com/MoemenKarmaoui/fullscreen-notification-island.git ~/.config/dms/plugins/FullscreenNotificationIsland
 dms ipc call plugin-scan scan
+dms ipc call plugins enable fullscreenNotificationIsland
+```
+
+*(If your DMS config directory is `~/.config/DankMaterialShell`, `~/.config/dms` typically symlinks to it—either path works.)*
+
+---
+
+## Configuration
+
+Available under **DMS Settings → Plugins → Fullscreen Notification Island**:
+
+| Setting | Default | Description |
+| :--- | :---: | :--- |
+| **Notification style** (`displayMode`) | `"island"` | **Dynamic Island** (`island`) or **Detailed cards** (`card`). |
+| **Enable overlay** (`overlayEnabled`) | `true` | Globally enable/disable the overlay. |
+| **Only during fullscreen** (`onlyWhenFullscreen`) | `true` | Hide over normal windows so DankIsland handles normal notifications. |
+| **Focused screen only** (`focusedScreenOnly`) | `true` | Show only on the active display. |
+| **Expand on hover** (`hoverExpand`) | `true` | Hovering pauses auto-dismiss and expands the card. |
+| **Expand by default** (`expandByDefault`) | `false` | Open notifications already expanded. |
+| **Animate notifications** (`animationsEnabled`) | `true` | Smooth fade, slide, and pill-to-card morph transitions. |
+| **Show queued notification badge** (`showCount`) | `true` | Show `+N` badge on the compact pill during bursts. |
+| **Match DankIsland size & top gap** (`followIslandGeometry`) | `true` | Automatically match active DankIsland pill thickness and top margin. |
+| **Maximum compact pill width** (`islandWidth`) | `420px` | Upper bound for compact pill width (220–640px). |
+| **Expanded card width** (`expandedWidth`) | `460px` | Width of the expanded card (320–640px). |
+| **Top margin** (`topMargin`) | `8px` | Used when not matching DankIsland geometry or in card mode. |
+
+---
+
+## Important Setup Notes
+
+### Compositor Blur / Shadow Exclusion (MangoWM)
+If your MangoWM config enables global layer blur (`blur_layer = 1`) or layer shadows (`layer_shadows = 1`), the compositor may draw a faint blurred halo around the transparent overlay surface. Add this rule **after** `source=~/.config/mango/dms/layout.conf` in `~/.config/mango/config.conf` (so DMS's `^dms:.*` rule doesn't override it):
+
+```ini
+layer_rule = no_animation:1, no_blur:1, no_shadow:1, layer_name:^dms:plugins:fullscreen-notification-island$
+```
+
+Then reload MangoWM:
+```bash
+mmsg dispatch reload_config
+```
+
+### Other Notes
+- **DMS Overlay Settings:** Leave DankIsland's global *"Use overlay layer"* toggle **off** so only notifications appear above fullscreen windows (not the entire bar).
+- **Requirements:** DMS **>= 2.2.0** (uses `qs.DCommon.Widgets`, `qs.DCommon.Common`, `NotificationService.visibleNotifications`, and `CompositorService.fullscreenToplevelOnScreen()`).
+
+---
+
+## Testing
+
+Open any fullscreen app (`F11` / compositor fullscreen) and run:
+```bash
+notify-send -t 5000 -a "KDE Connect" -i dialog-ok -h string:desktop-entry:org.kde.kdeconnect.daemon "Phone Connected" "Battery 94% · Charging"
 ```
 
 ---
 
-### Option B: Manual Zip Download
-1. Download or download repository ZIP from GitHub.
-2. Unzip into `~/.config/DankMaterialShell/plugins/`:
-   ```bash
-   unzip -o fullscreen-notification-island-main.zip -d ~/.config/DankMaterialShell/plugins/
-   mv ~/.config/DankMaterialShell/plugins/fullscreen-notification-island-main ~/.config/DankMaterialShell/plugins/FullscreenNotificationIsland
-   dms ipc call plugin-scan scan
-   ```
+## Disclosure
 
----
+Parts of this plugin's QML code were developed with AI assistance and tested live on MangoWM + DMS `v2.2.1`.
 
-### ⚡ Enabling the Plugin
+## License
 
-1. Open **DMS Settings** (`Super + S` or via the top bar).
-2. Go to **Plugins** and look for **Fullscreen Notification Island**.
-3. Toggle it **ON** and expand its settings panel to customize your preferences.
-
-> **💡 Terminal Shortcut for Running Instances:**
-> ```bash
-> dms ipc call plugins enable fullscreenNotificationIsland
-> dms ipc call plugins reload fullscreenNotificationIsland
-> ```
-
----
-
-## ⚙️ Configuration & Settings
-
-All settings can be customized directly within the **DMS Settings → Plugins** interface:
-
-| Setting Key | Type | Default | Description |
-| :--- | :---: | :---: | :--- |
-| **`displayMode`** | Selection | `"card"` | Choose between **Detailed card** (`card`) or **Compact island** (`island`). |
-| **`overlayEnabled`** | Toggle | `true` | Globally enable or disable the overlay popup. |
-| **`onlyWhenFullscreen`** | Toggle | `true` | Only shows overlay when a fullscreen app is focused. (*Turn OFF if compositor doesn't report fullscreen status*). |
-| **`focusedScreenOnly`** | Toggle | `true` | Restricts popups to the monitor that currently has keyboard focus. |
-| **`animationsEnabled`** | Toggle | `true` | Enables smooth fade, scale, and width transitions. |
-| **`showCount`** | Toggle | `true` | Shows `+N` badge for concurrent active alerts (*Island mode only*). |
-| **`maxVisible`** | Slider | `4` | Maximum number of visible stacked cards, between 1 and 4 (*Card mode only*). |
-| **`cardWidth`** | Slider | `420px` | Width of notification cards, 260px to 640px (*Card mode only*). |
-| **`islandWidth`** | Slider | `420px` | Maximum width pill will expand to fit text (*Island mode only*). |
-| **`topMargin`** | Slider | `18px` | Distance from the top screen edge (0px to 96px). |
-| **`rightMargin`** | Slider | `18px` | Distance of card stack from the right screen edge (*Card mode only*). |
-
----
-
-## 🧪 Testing Your Setup
-
-To test how notifications look above a fullscreen game or video player:
-1. Open a fullscreen application (such as a game, terminal, or video player in fullscreen mode `F11`).
-2. Run this command in a terminal:
-   ```bash
-   notify-send "Fullscreen island test" "This should appear over a fullscreen window!"
-   ```
-3. The popup will smoothly appear on the overlay layer above your fullscreen application and auto-dismiss according to DMS's timeout.
-
----
-
-## 📌 Important Setup Notes
-
-* **Notification Overlay Settings:** Leave DMS's built-in *"Notification Overlay"* setting disabled, and keep DankIsland's global *"Use Overlay Layer"* switch turned off. This plugin handles the overlay layer independently and selectively.
-* **Critical Notifications:** If critical notifications still produce a secondary stock popup, add `DMS_NOTIFICATION_LAYER=top` to your environment variables when launching DMS.
-* **Requirements:** Requires DankMaterialShell version **>= 1.6.0** (relies on `NotificationService.visibleNotifications` and `CompositorService.fullscreenToplevelOnScreen()`).
-
----
-
-## ✨ Vibe Coded With
-
-This entire plugin was proudly **vibe coded** from start to finish by:
-- 🤖 **ChatGPT Astra**
-- 🪐 **Antigravity**
-
-Special appreciation to modern AI tools for crafting the reactive QML components, layer-shell integration, settings schemas, and DankMaterialShell optimizations!
-
----
-
-## 📄 License
-
-This project is licensed under the [MIT License](LICENSE) © 2026 MoemenKarmaoui.
+[MIT License](LICENSE) © 2026 MoemenBenMohamed (MoemenKarmaoui).
